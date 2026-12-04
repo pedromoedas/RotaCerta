@@ -108,4 +108,13 @@ Testei o coletor contra um portal falso que imita a API e falha de propósito: e
 
 ## Como usei IA
 
-<!-- Escreva com as suas palavras: o que você pediu, o que precisou corrigir e como percebeu que algo estava errado. -->
+Usei o Claude (IA da Anthropic) durante o desafio. Pedi para ele investigar como o portal funcionava. Ele abriu o site, olhou os pedidos de rede e encontrou a API interna, o login com token e o filtro "atualizado_desde".
+
+Pedi para ele escrever o código de forma simples e me explicar passo a passo o que cada parte faz. Também pedi para colocar na tela um painel igual ao desenho do desafio.
+
+O que precisou ser corrigido:
+
+- a porta 8000 já estava ocupada no meu PC, e trocamos para 8080;
+- o primeiro envio ao GitHub falhou por causa de uma credencial antiga;
+
+Para conferir se estava certo, comparei a tela da aplicação com o portal e vi as mesmas entregas e os mesmos status. Também acompanhei pelos logs o coletor lidando com erros do portal.
