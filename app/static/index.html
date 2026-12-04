@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entregas RotaCerta</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #f5f6f7; color: #1d2428; }
+  header { background: #0f5257; color: #fff; padding: 14px 24px; }
+  header h1 { margin: 0; font-size: 20px; }
+  header small { opacity: .85; }
+  main { padding: 20px 24px; max-width: 1200px; }
+  .filtros { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  input, select, button { font: inherit; padding: 7px 10px; border: 1px solid #c9cfd2; border-radius: 6px; background: #fff; }
+  button { cursor: pointer; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid #eceff0; font-size: 14px; }
+  th { background: #eef2f2; font-weight: 600; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: #f1f7f7; }
+  .codigo { font-family: ui-monospace, monospace; color: #0f5257; }
+  .status { padding: 2px 8px; border-radius: 10px; background: #e7ecee; font-size: 12px; white-space: nowrap; }
+  .paginacao { display: flex; gap: 10px; align-items: center; margin-top: 12px; }
+  #detalhe { position: fixed; top: 0; right: 0; width: 440px; max-width: 100%; height: 100%; background: #fff;
+             box-shadow: -4px 0 20px rgba(0,0,0,.15); padding: 20px; overflow-y: auto; display: none; box-sizing: border-box; }
+  #detalhe dl { display: grid; grid-template-columns: 140px 1fr; gap: 6px 10px; font-size: 14px; }
+  #detalhe dt { color: #5b666b; }
+  #detalhe dd { margin: 0; }
+  .ocorrencia { border-left: 3px solid #0f5257; padding: 4px 0 8px 10px; margin-bottom: 6px; font-size: 14px; }
+  .ocorrencia small { color: #5b666b; }
+
+  /* ---------- Painel "como funciona" (igual ao desenho do desafio) ---------- */
+  .esquema { display: flex; align-items: center; gap: 14px; background: #eef1f1; border: 1px solid #dde2e3;
+             border-radius: 12px; padding: 18px; margin-bottom: 20px; flex-wrap: wrap; }
+  .caixa { background: #fff; border: 1.5px solid #d6dcdd; border-radius: 12px; padding: 14px 16px; }
+  .caixa h3 { margin: 0 0 10px; font-size: 15px; color: #0f5257; }
+  .portal { width: 250px; }
+  .linha-portal { display: flex; justify-content: space-between; background: #eef1f1; border-radius: 8px;
+                  padding: 7px 10px; margin-bottom: 7px; font-size: 13px; }
+  .linha-portal span:first-child { font-family: ui-monospace, monospace; }
+  .linha-portal span:last-child { color: #5b666b; }
+  .seta { width: 36px; height: 14px; flex: none; }
+  .app { flex: 1; min-width: 420px; }
+  .app-topo { display: flex; justify-content: space-between; align-items: baseline; }
+  .app-topo small { color: #7a8589; }
+  .app-corpo { display: flex; gap: 14px; align-items: stretch; }
+  .coluna { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 190px; }
+  .bloco { width: 100%; box-sizing: border-box; border: 1.5px solid #0f5257; border-radius: 10px;
+           padding: 10px; text-align: center; font-size: 13px; color: #3f4a4e; background: #fff; }
+  .bloco strong { display: block; color: #0f5257; font-size: 15px; margin-bottom: 4px; }
+  .bloco.coletor { background: #e3eded; }
+  .numero { font-family: ui-monospace, monospace; font-size: 30px; font-weight: 700; color: #1d2428; line-height: 1.2; }
+  .tela { flex: 1; border: 1.5px solid #0f5257; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+  .tela-barra { background: #e3eded; padding: 4px 10px; font-size: 13px; font-weight: 600; color: #0f5257;
+                display: flex; gap: 5px; align-items: center; }
+  .tela-barra i { width: 7px; height: 7px; border-radius: 50%; background: #7a8589; display: inline-block; }
+  .tela-barra b { margin: 0 auto; }
+  .tela-corpo { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center;
+                font-size: 13px; color: #5b666b; padding: 10px; }
+  .ponto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .ok { background: #2e9e6b; } .ruim { background: #d64545; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Entregas · Atacadista da Conceição</h1>
+  <small id="situacao">carregando…</small>
+</header>
+
+<main>
+  <!-- Painel que mostra, ao vivo, as partes do sistema (igual ao desenho do desafio) -->
+  <section class="esquema">
+    <div class="caixa portal">
+      <h3>Portal da RotaCerta</h3>
+      <div id="portal-ultimas"></div>
+      <small id="portal-estado"></small>
+    </div>
+
+    <svg class="seta" viewBox="0 0 36 14"><path d="M0 7h32M26 1l6 6-6 6" stroke="#0f5257" stroke-width="2" fill="none"/></svg>
+
+    <div class="caixa app">
+      <div class="app-topo"><h3>Sua aplicação</h3><small>no seu computador</small></div>
+      <div class="app-corpo">
+        <div class="coluna">
+          <div class="bloco coletor">
+            <strong>Coletor</strong>
+            confere o portal a cada 30 s<br>
+            <span id="coletor-info"></span>
+          </div>
+          <svg width="14" height="16" viewBox="0 0 14 16"><path d="M7 0v13M1 8l6 6 6-6" stroke="#0f5257" stroke-width="2" fill="none"/></svg>
+          <div class="bloco">
+            <strong>Base de dados</strong>
+            <div class="numero" id="base-total">0</div>
+            <span id="base-rotulo">vazia</span>
+          </div>
+        </div>
+        <svg class="seta" style="align-self:flex-end;margin-bottom:34px" viewBox="0 0 36 14"><path d="M0 7h32M26 1l6 6-6 6" stroke="#0f5257" stroke-width="2" fill="none"/></svg>
+        <div class="tela">
+          <div class="tela-barra"><i></i><i></i><i></i><b>Tela web</b></div>
+          <div class="tela-corpo" id="tela-info">sem entregas ainda</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="filtros">
+    <select id="status" onchange="irParaPagina(1)">
+      <option value="">Todos os status</option>
+    </select>
+    <input id="busca" placeholder="Código, nota fiscal ou destinatário"
+           onkeydown="if (event.key === 'Enter') irParaPagina(1)">
+    <button onclick="irParaPagina(1)">Buscar</button>
+  </div>
+
+  <table>
+    <thead><tr>
+      <th>Código</th><th>Nota fiscal</th><th>Destinatário</th><th>Destino</th>
+      <th>Status</th><th>Previsão</th><th>Atualizada em</th>
+    </tr></thead>
+    <tbody id="linhas"></tbody>
+  </table>
+
+  <div class="paginacao">
+    <button onclick="irParaPagina(pagina - 1)">‹ Anterior</button>
+    <span id="info-pagina"></span>
+    <button onclick="irParaPagina(pagina + 1)">Próxima ›</button>
+  </div>
+</main>
+
+<aside id="detalhe"></aside>
+
+<script>
+// Nomes amigáveis para os status (na base o status fica como o portal manda)
+const NOMES_STATUS = {
+  aguardando_coleta: "Aguardando coleta", coletada: "Coletada",
+  em_transferencia: "Em transferência", em_rota_entrega: "Saiu para entrega",
+  entregue: "Entregue", ocorrencia: "Com ocorrência",
+  devolvida: "Devolvida", cancelada: "Cancelada",
+};
+const nomeStatus = s => NOMES_STATUS[s] || s;   // status novo? mostra como veio
+const dataHora = v => v ? new Date(v).toLocaleString("pt-BR") : "—";
+const data = v => v ? v.split("-").reverse().join("/") : "—";
+const dinheiro = v => v == null ? "—" : v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const texto = v => String(v ?? "—").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+let pagina = 1, totalPaginas = 1, codigoAberto = null;
+
+for (const [valor, nome] of Object.entries(NOMES_STATUS)) {
+  document.getElementById("status").add(new Option(nome, valor));
+}
+
+async function carregarLista() {
+  const params = new URLSearchParams({
+    pagina, status: document.getElementById("status").value,
+    busca: document.getElementById("busca").value,
+  });
+  const resp = await fetch("/api/entregas?" + params).then(r => r.json());
+  totalPaginas = resp.total_paginas;
+  document.getElementById("info-pagina").textContent =
+    `Página ${resp.pagina} de ${resp.total_paginas} · ${resp.total} entregas`;
+  document.getElementById("linhas").innerHTML = resp.itens.map(e => `
+    <tr onclick="abrirDetalhe('${e.codigo_rastreio}')">
+      <td class="codigo">${texto(e.codigo_rastreio)}</td>
+      <td>${texto(e.nota_fiscal)}</td>
+      <td>${texto(e.destinatario_nome)}</td>
+      <td>${texto(e.destinatario_cidade)}/${texto(e.destinatario_uf)}</td>
+      <td><span class="status">${texto(nomeStatus(e.status))}</span></td>
+      <td>${data(e.previsao_entrega)}</td>
+      <td>${dataHora(e.atualizado_em)}</td>
+    </tr>`).join("");
+}
+
+async function carregarSituacao() {
+  const r = await fetch("/api/resumo").then(r => r.json());
+  document.getElementById("situacao").textContent =
+    `${r.total} entregas na base · ` +
+    (r.historicos_faltando ? `${r.historicos_faltando} históricos ainda carregando · ` : "") +
+    `sincronizado: ${r.sincronizado_ate ? dataHora(r.sincronizado_ate) : "ainda não"}`;
+
+  // ----- Painel "como funciona" -----
+  // Há quanto tempo o coletor conseguiu falar com o portal?
+  const segundos = r.ultima_rodada ? Math.round((Date.now() - new Date(r.ultima_rodada)) / 1000) : null;
+  const tempo = s => s < 60 ? `há ${s} s` : `há ${Math.floor(s / 60)} min`;
+  const portalOk = segundos !== null && segundos < 120;
+
+  document.getElementById("portal-estado").innerHTML = segundos === null
+    ? "aguardando a primeira conferência…"
+    : `<span class="ponto ${portalOk ? "ok" : "ruim"}"></span>` +
+      (portalOk ? "respondendo" : `sem resposta ${tempo(segundos)} (o coletor segue tentando)`);
+
+  document.getElementById("coletor-info").innerHTML =
+    (segundos === null ? "começando…" : `última conferência: ${tempo(segundos)}`) +
+    (r.historicos_faltando ? `<br>${r.historicos_faltando} históricos na fila` : "");
+
+  document.getElementById("base-total").textContent = r.total.toLocaleString("pt-BR");
+  document.getElementById("base-rotulo").textContent = r.total ? "entregas" : "vazia";
+
+  // As 3 entregas que mudaram por último, como no desenho
+  const ultimas = await fetch("/api/entregas?pagina=1").then(r => r.json());
+  document.getElementById("portal-ultimas").innerHTML = ultimas.itens.slice(0, 3).map(e => `
+    <div class="linha-portal"><span>${texto(e.codigo_rastreio)}</span><span>${texto(nomeStatus(e.status))}</span></div>`).join("");
+
+  document.getElementById("tela-info").innerHTML = r.total
+    ? `você está aqui 👇<br>${r.total.toLocaleString("pt-BR")} entregas · atualiza sozinha a cada 10 s`
+    : "sem entregas ainda";
+}
+
+function irParaPagina(n) {
+  if (n < 1 || n > totalPaginas) return;
+  pagina = n;
+  carregarLista();
+}
+
+async function abrirDetalhe(codigo) {
+  codigoAberto = codigo;
+  const e = await fetch("/api/entregas/" + codigo).then(r => r.json());
+  const painel = document.getElementById("detalhe");
+  painel.style.display = "block";
+  painel.innerHTML = `
+    <button onclick="fecharDetalhe()" style="float:right">Fechar</button>
+    <h2 class="codigo">${texto(e.codigo_rastreio)}</h2>
+    <p><span class="status">${texto(nomeStatus(e.status))}</span></p>
+    <dl>
+      <dt>Nota fiscal</dt><dd>${texto(e.nota_fiscal)}</dd>
+      <dt>Pedido</dt><dd>${texto(e.pedido_cliente)}</dd>
+      <dt>Destinatário</dt><dd>${texto(e.destinatario_nome)}<br>${texto(e.destinatario_cidade)}/${texto(e.destinatario_uf)}</dd>
+      <dt>Origem</dt><dd>${texto(e.origem_cidade)}/${texto(e.origem_uf)}</dd>
+      <dt>Peso</dt><dd>${texto(e.peso_kg)} kg</dd>
+      <dt>Volumes</dt><dd>${texto(e.volumes)}</dd>
+      <dt>Valor mercadoria</dt><dd>${dinheiro(e.valor_mercadoria)}</dd>
+      <dt>Valor frete</dt><dd>${dinheiro(e.valor_frete)}</dd>
+      <dt>Previsão</dt><dd>${data(e.previsao_entrega)}</dd>
+      <dt>Entregue em</dt><dd>${dataHora(e.entregue_em)}</dd>
+      <dt>Registrada em</dt><dd>${dataHora(e.criado_em)}</dd>
+      <dt>Atualizada em</dt><dd>${dataHora(e.atualizado_em)}</dd>
+    </dl>
+    <h3>Histórico de ocorrências</h3>
+    ${e.ocorrencias.length ? "" : "<p><small>Histórico ainda sendo carregado…</small></p>"}
+    ${e.ocorrencias.slice().reverse().map(o => `
+      <div class="ocorrencia">
+        <strong>${texto(o.descricao)}</strong><br>
+        <small>${dataHora(o.ocorrido_em)} · ${texto(o.local)} · ${texto(o.tipo)}</small>
+      </div>`).join("")}`;
+}
+
+function fecharDetalhe() {
+  codigoAberto = null;
+  document.getElementById("detalhe").style.display = "none";
+}
+
+// Atualiza a tela sozinha a cada 10 segundos
+function atualizarTudo() {
+  carregarLista();
+  carregarSituacao();
+  if (codigoAberto) abrirDetalhe(codigoAberto);
+}
+atualizarTudo();
+setInterval(atualizarTudo, 10000);
+</script>
+</body>
+</html>

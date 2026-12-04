@@ -1,0 +1,25 @@
+# Sobe duas partes que usam o mesmo arquivo de banco (pasta ./dados):
+#   coletor -> fala com o portal e grava na base
+#   web     -> mostra a base no navegador (http://localhost:8080)
+
+services:
+  coletor:
+    build: .
+    command: python coletor.py
+    env_file: .env
+    environment:
+      ARQUIVO_BANCO: /projeto/dados/rotacerta.db
+    volumes:
+      - ./dados:/projeto/dados
+    restart: unless-stopped
+
+  web:
+    build: .
+    command: python web.py
+    environment:
+      ARQUIVO_BANCO: /projeto/dados/rotacerta.db
+    volumes:
+      - ./dados:/projeto/dados
+    ports:
+      - "8080:8000"
+    restart: unless-stopped
